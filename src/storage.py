@@ -16,7 +16,21 @@ def load_books():
         if not isinstance(data, list):
             raise TypeError("Файл с книгами должен содержать список.")
 
+        required_fields = {"title", "author", "status"}
+
+        for book in data:
+            if not isinstance(book, dict):
+                raise TypeError("Каждая книга должна быть словарём.")
+
+            if not required_fields.issubset(book):
+                raise ValueError("У книги отсутствуют обязательные поля.")
+
         return data
+
+        # if not isinstance(data, list):
+        #   raise TypeError("Файл с книгами должен содержать список.")
+
+        # return data
 
     except (json.JSONDecodeError, OSError, ValueError, TypeError) as error:
         raise RuntimeError(f"Не удалось загрузить книги: {error}") from error

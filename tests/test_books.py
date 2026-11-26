@@ -122,3 +122,10 @@ def test_save_error(clean_books, tmp_path, monkeypatch):
 
     with pytest.raises(RuntimeError):
         storage.save_books([])
+
+
+def test_load_book_without_required_fields(clean_books):
+    clean_books.write_text("[{}]", encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="обязательные поля"):
+        storage.load_books()
