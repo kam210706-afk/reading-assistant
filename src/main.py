@@ -1,7 +1,13 @@
 def main():
     """Запускает помощника по чтению."""
     try:
-        from commands import handle_add, handle_list, handle_status, show_help
+        from commands import (
+    handle_add,
+    handle_list,
+    handle_search,
+    handle_status,
+    show_help,
+)
 
         print("=" * 35)
         print("       READING ASSISTANT")
@@ -23,6 +29,9 @@ def main():
                 elif command == "status":
                     handle_status()
 
+                elif command == "search":
+                    handle_search()
+                
                 elif command == "help":
                     show_help()
 
