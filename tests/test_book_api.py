@@ -48,18 +48,22 @@ def test_search_books_timeout():
     def handler(request):
         raise httpx.ReadTimeout("Timeout", request=request)
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(BookAPIError, match="вовремя"):
-            search_books("The Hobbit", client)
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(BookAPIError, match="вовремя"),
+    ):
+        search_books("The Hobbit", client)
 
 
 def test_search_books_network_error():
     def handler(request):
         raise httpx.ConnectError("Connection failed", request=request)
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(BookAPIError, match="подключиться"):
-            search_books("The Hobbit", client)
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(BookAPIError, match="подключиться"),
+    ):
+        search_books("The Hobbit", client)
 
 
 @pytest.mark.parametrize("status", [404, 429, 500])
@@ -67,18 +71,22 @@ def test_search_books_http_error(status):
     def handler(request):
         return httpx.Response(status, text="Error")
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(BookAPIError, match=str(status)):
-            search_books("The Hobbit", client)
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(BookAPIError, match=str(status)),
+    ):
+        search_books("The Hobbit", client)
 
 
 def test_search_books_invalid_json():
     def handler(request):
         return httpx.Response(200, text="Not JSON")
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(BookAPIError, match="некорректные данные"):
-            search_books("The Hobbit", client)
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(BookAPIError, match="некорректные данные"),
+    ):
+        search_books("The Hobbit", client)
 
 
 @pytest.mark.parametrize(
@@ -100,9 +108,11 @@ def test_search_books_invalid_data(data):
     def handler(request):
         return httpx.Response(200, json=data)
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(BookAPIError, match="некорректные данные"):
-            search_books("The Hobbit", client)
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(BookAPIError, match="некорректные данные"),
+    ):
+        search_books("The Hobbit", client)
 
 
 def test_search_books_not_found():
@@ -118,9 +128,11 @@ def test_search_books_empty_title(title):
     def handler(request):
         pytest.fail("Запрос не должен отправляться")
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(ValueError, match="пустым"):
-            search_books(title, client)
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(ValueError, match="пустым"),
+    ):
+        search_books(title, client)
 
 
 def test_search_books_optional_fields():

@@ -1,4 +1,3 @@
-
 import httpx
 
 API_URL = "https://openlibrary.org/search.json"
@@ -29,26 +28,20 @@ def search_books(title, client):
         response.raise_for_status()
 
     except httpx.TimeoutException as error:
-        raise BookAPIError(
-            "Сервис не ответил вовремя."
-        ) from error
+        raise BookAPIError("Сервис не ответил вовремя.") from error
 
     except httpx.HTTPStatusError as error:
-        raise BookAPIError(
-            f"HTTP-ошибка: {error.response.status_code}."
-        ) from error
+        raise BookAPIError(f"HTTP-ошибка: {error.response.status_code}.") from error
 
     except httpx.RequestError as error:
-        raise BookAPIError(
-            "Не удалось подключиться к сервису."
-        ) from error
+        raise BookAPIError("Не удалось подключиться к сервису.") from error
 
     try:
         data = response.json()
         docs = data["docs"]
 
         if not isinstance(docs, list):
-            raise ValueError("Ожидался список книг.")
+            raise TypeError("Ожидался список книг.")
 
         books = []
 
@@ -79,6 +72,4 @@ def search_books(title, client):
         return books
 
     except (ValueError, KeyError, TypeError, AttributeError) as error:
-        raise BookAPIError(
-            "Сервис вернул некорректные данные."
-        ) from error
+        raise BookAPIError("Сервис вернул некорректные данные.") from error
