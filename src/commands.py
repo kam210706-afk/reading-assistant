@@ -1,4 +1,5 @@
 import httpx
+
 from book_api import BookAPIError, search_books
 from books import STATUSES, add_book, get_books, update_book_status
 
@@ -12,6 +13,7 @@ def show_help():
     print("help - показать помощь")
     print("exit - выйти из программы")
     print("search - найти книгу в интернете")
+
 
 def handle_add():
     """Запрашивает данные и добавляет книгу."""
@@ -106,4 +108,3 @@ def handle_search():
         print(f"{index}. {book['title']}")
         print(f"   Автор: {book['author']}")
         print(f"   Год первой публикации: {year}")
-
