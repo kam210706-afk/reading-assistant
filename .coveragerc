@@ -1,9 +1,11 @@
 [run]
 source = src
+branch = False
 omit =
-    src/main.py
-    src/commands.py
+    */main.py
+    */commands.py
+    */tests/*
 
 [report]
 show_missing = True
-skip_covered = False
+precision = 2

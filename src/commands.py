@@ -1,3 +1,6 @@
+import httpx
+
+from book_api import BookAPIError, search_books
 from books import STATUSES, add_book, get_books, update_book_status
 
 
@@ -9,6 +12,7 @@ def show_help():
     print("status - изменить статус книги")
     print("help - показать помощь")
     print("exit - выйти из программы")
+    print("search - найти книгу в интернете")
 
 
 def handle_add():
@@ -72,3 +76,35 @@ def handle_status():
         print("Статус книги успешно изменён!")
     else:
         print("Ошибка: книги с таким номером нет.")
+
+
+def handle_search():
+    """Ищет книги через внешний API."""
+    title = input("Введите название книги: ").strip()
+
+    if not title:
+        print("Ошибка: название книги не должно быть пустым.")
+        return
+
+    try:
+        with httpx.Client(verify=True) as client:
+            books = search_books(title, client)
+
+    except (BookAPIError, ValueError) as error:
+        print(f"Ошибка: {error}")
+        return
+
+    if not books:
+        print("Книги не найдены.")
+        return
+
+    print("\nРезультаты поиска:")
+
+    for index, book in enumerate(books, start=1):
+        year = book["year"]
+        if year is None:
+            year = "Неизвестен"
+
+        print(f"{index}. {book['title']}")
+        print(f"   Автор: {book['author']}")
+        print(f"   Год первой публикации: {year}")
