@@ -42,11 +42,33 @@ def test_ask(settings):
 @pytest.mark.parametrize("name", ["LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY"])
 def test_missing_settings(settings, monkeypatch, name):
     monkeypatch.delenv(name)
-    with httpx.Client(
-        transport=httpx.MockTransport(lambda r: pytest.fail("Запрос"))
-    ) as client:
-        with pytest.raises(LLMAPIError, match=name):
-            LLMClient.from_env(client)
+    with (
+        httpx.Client(
+            transport=httpx.MockTransport(lambda r: pytest.fail("Запрос"))
+        ) as client,
+        pytest.raises(LLMAPIError, match=name),
+    ):
+        LLMClient.from_env(client)
+
+
+@pytest.mark.parametrize(
+    "name,value",
+    [
+        ("LLM_BASE_URL", "not-a-url"),
+        ("LLM_BASE_URL", "http://example.test:abc"),
+        ("LLM_API_KEY", "invalid key"),
+        ("LLM_API_KEY", "ключ"),
+    ],
+)
+def test_invalid_settings(settings, monkeypatch, name, value):
+    monkeypatch.setenv(name, value)
+    with (
+        httpx.Client(
+            transport=httpx.MockTransport(lambda r: pytest.fail("Запрос"))
+        ) as client,
+        pytest.raises(LLMAPIError, match=name),
+    ):
+        LLMClient.from_env(client)
 
 
 @pytest.mark.parametrize(
@@ -57,9 +79,11 @@ def test_network_errors(settings, error_type, expected):
     def handler(request):
         raise error_type("test error", request=request)
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(LLMAPIError, match=expected):
-            LLMClient.from_env(client).ask([])
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(LLMAPIError, match=expected),
+    ):
+        LLMClient.from_env(client).ask([])
 
 
 @pytest.mark.parametrize("status", [401, 429, 500])
@@ -67,9 +91,11 @@ def test_http_errors(settings, status):
     def handler(request):
         return httpx.Response(status)
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(LLMAPIError, match=str(status)):
-            LLMClient.from_env(client).ask([])
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(LLMAPIError, match=str(status)),
+    ):
+        LLMClient.from_env(client).ask([])
 
 
 @pytest.mark.parametrize(
@@ -89,15 +115,19 @@ def test_invalid_response(settings, payload):
     def handler(request):
         return httpx.Response(200, json=payload)
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(LLMAPIError):
-            LLMClient.from_env(client).ask([])
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(LLMAPIError),
+    ):
+        LLMClient.from_env(client).ask([])
 
 
 def test_invalid_json(settings):
     def handler(request):
         return httpx.Response(200, text="not json")
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(LLMAPIError, match="Некорректный ответ"):
-            LLMClient.from_env(client).ask([])
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(LLMAPIError, match="Некорректный ответ"),
+    ):
+        LLMClient.from_env(client).ask([])
