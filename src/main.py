@@ -3,6 +3,7 @@ def main():
     try:
         from commands import (
             handle_add,
+            handle_chat,
             handle_list,
             handle_search,
             handle_status,
@@ -31,6 +32,9 @@ def main():
 
                 elif command == "search":
                     handle_search()
+
+                elif command == "chat":
+                    handle_chat()
 
                 elif command == "help":
                     show_help()
