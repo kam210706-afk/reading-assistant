@@ -40,3 +40,4 @@ books.json
 # Environment variables
 .env
 .env.*
+!.env.example
